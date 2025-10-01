@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка... - Электронная библиотека</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .book-genre {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+        
+        .star-rating {
+            color: #fbbf24;
+            font-size: 1.2rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon">📚</span>
+                    Электронная библиотека
+                </a>
+                
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Поиск книг, авторов...">
+                </div>
+                
+                <div class="auth-buttons">
+                    <button class="btn btn-login">Войти</button>
+                    <button class="btn btn-register">Зарегистрироваться</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="book-page">
+                <div class="book-layout">
+                    <div class="book-cover-large">📖</div>
+                    
+                    <div class="book-info">
+                        <h1 class="book-title">Загрузка...</h1>
+                        
+                        <div class="book-meta">
+                            <div class="book-author">Загрузка автора...</div>
+                            <div class="book-genre">Загрузка жанров...</div>
+                        </div>
+                        
+                        <div class="book-actions">
+                            <button class="btn-read">
+                                <span>📖</span> Читать онлайн
+                            </button>
+                        </div>
+                        
+                        <div class="book-description">
+                            <h3 class="description-title">Описание книги</h3>
+                            <p class="description-text">
+                                Загрузка описания...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="book-details">
+                    <div class="detail-item">
+                        <div class="detail-value">-</div>
+                        <div class="detail-label">страниц</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">-</div>
+                        <div class="detail-label">год издания</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">-</div>
+                        <div class="detail-label">рейтинг</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">-</div>
+                        <div class="detail-label">жанров</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Подключаем JS для страницы книги -->
+    <script src="js/book.js"></script>
+</body>
+</html>

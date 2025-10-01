@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления - Электронная библиотека</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-panel {
+            padding: 2rem 0;
+        }
+        
+        .admin-panel h1 {
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+        
+        .books-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+        
+        .books-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .books-table th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .books-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .books-table tr:hover {
+            background: #f8fafc;
+        }
+        
+        .book-title-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+        
+        .btn-edit, .btn-delete {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 6px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-edit:hover { 
+            background-color: #dbeafe; 
+            transform: scale(1.1);
+        }
+        .btn-delete:hover { 
+            background-color: #fee2e2; 
+            transform: scale(1.1);
+        }
+        
+        .notifications-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .notification {
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-width: 300px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .notification-success { background: #10b981; }
+        .notification-error { background: #ef4444; }
+        .notification-warning { background: #f59e0b; }
+        .notification-info { background: #3b82f6; }
+        
+        .notification button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: 10px;
+            padding: 2px;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: #1e293b;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 5px;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-modal:hover {
+            background: #f3f4f6;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        small {
+            display: block;
+            margin-top: 5px;
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+        
+        .admin-tabs {
+            margin-top: 2rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            padding: 0 1rem;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: #374151;
+            background: #f9fafb;
+        }
+
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            background: #f0f7ff;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .user-info-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            background: #f0f7ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #2563eb;
+            font-weight: 500;
+            border: 1px solid #dbeafe;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-panel {
+                padding: 1rem 0;
+            }
+            
+            .books-table-container {
+                margin-top: 1rem;
+                border-radius: 8px;
+            }
+            
+            .books-table th,
+            .books-table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .book-title-cell {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .auth-buttons {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .auth-buttons .btn {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .tabs-header {
+                flex-direction: column;
+                padding: 0;
+            }
+            
+            .tab-btn {
+                padding: 0.75rem 1rem;
+                border-bottom: none;
+                border-right: 3px solid transparent;
+                text-align: left;
+            }
+            
+            .tab-btn.active {
+                border-right-color: #2563eb;
+                border-bottom-color: transparent;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .section-header h2 {
+                font-size: 1.3rem;
+            }
+
+            .user-info-container {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .books-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon">📚</span>
+                    Электронная библиотека
+                </a>
+                
+               <!-- Обновите поисковую строку в header -->
+<div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Поиск..." id="admin-search">
+</div>
+                
+                <div class="auth-buttons">
+                    <div class="user-info-container">
+                        <span class="user-info">👑 Загрузка...</span>
+                        <button class="btn btn-logout" onclick="logout()">Выход</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="admin-panel">
+                <h1>Панель управления</h1>
+                
+                <div class="admin-tabs">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="books">📚 Книги</button>
+                        <button class="tab-btn" data-tab="authors">👤 Авторы</button>
+                        <button class="tab-btn" data-tab="genres">🏷️ Жанры</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="books-tab">
+                        <div class="section-header">
+                            <h2>Управление книгами</h2>
+                            <button class="btn btn-primary" onclick="openAddBookModal()">➕ Добавить книгу</button>
+                        </div>
+                        
+                        <div class="books-table-container">
+                            <table class="books-table">
+                                <thead>
+                                    <tr>
+                                        <th>Название</th>
+                                        <th>Автор</th>
+                                        <th>Жанр</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; padding: 3rem; color: #64748b;">
+                                            <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                                                <div class="loading-spinner"></div>
+                                                <div>Загрузка книг...</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="authors-tab">
+                        <div class="section-header">
+                            <h2>Управление авторами</h2>
+                            <button class="btn btn-primary" onclick="openAddAuthorModal()">➕ Добавить автора</button>
+                        </div>
+                        
+                        <div class="books-table-container">
+                            <table class="books-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Имя автора</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" style="text-align: center; padding: 3rem; color: #64748b;">
+                                            <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                                                <div class="loading-spinner"></div>
+                                                <div>Загрузка авторов...</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="genres-tab">
+                        <div class="section-header">
+                            <h2>Управление жанрами</h2>
+                            <button class="btn btn-primary" onclick="openAddGenreModal()">➕ Добавить жанр</button>
+                        </div>
+                        
+                        <div class="books-table-container">
+                            <table class="books-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Название жанра</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" style="text-align: center; padding: 3rem; color: #64748b;">
+                                            <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                                                <div class="loading-spinner"></div>
+                                                <div>Загрузка жанров...</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно редактирования книги -->
+    <div id="editBookModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактирование книги</h2>
+                <button class="close-modal" onclick="closeEditBookModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editBookForm">
+                    <input type="hidden" id="editBookId">
+                    
+                    <div class="form-group">
+                        <label for="editTitle">Название книги:*</label>
+                        <input type="text" id="editTitle" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editAuthorId">Автор:</label>
+                        <input type="text" id="editAuthorId" name="authorId" required>
+                        <small>ID автора</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editDescription">Описание:</label>
+                        <textarea id="editDescription" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="editPageNumber">Количество страниц:</label>
+                            <input type="number" id="editPageNumber" name="pageNumber">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editYearPublished">Год издания:</label>
+                            <input type="number" id="editYearPublished" name="yearPublished">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editRating">Рейтинг:</label>
+                            <input type="number" id="editRating" name="rating" step="0.1" min="0" max="5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editGenreIds">Жанры (ID через запятую):</label>
+                        <input type="text" id="editGenreIds" name="genreIds">
+                        <small>Например: 1,2,3</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditBookModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления книги -->
+    <div id="addBookModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавление новой книги</h2>
+                <button class="close-modal" onclick="closeAddBookModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addBookForm">
+                    <div class="form-group">
+                        <label for="addTitle">Название книги:*</label>
+                        <input type="text" id="addTitle" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addAuthorId">ID автора:*</label>
+                        <input type="number" id="addAuthorId" name="authorId" required>
+                        <small>Числовой ID автора из базы данных</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addCreatedById">ID создателя:*</label>
+                        <input type="number" id="addCreatedById" name="createdById" required>
+                        <small>Ваш ID пользователя (должен существовать в системе)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addDescription">Описание:</label>
+                        <textarea id="addDescription" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="addPageNumber">Количество страниц:</label>
+                            <input type="number" id="addPageNumber" name="pageNumber" min="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addYearPublished">Год издания:</label>
+                            <input type="number" id="addYearPublished" name="yearPublished" min="1000" max="2100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addRating">Рейтинг:</label>
+                            <input type="number" id="addRating" name="rating" step="0.1" min="0" max="5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addCoverImagePath">Путь к обложке:</label>
+                        <input type="text" id="addCoverImagePath" name="coverImagePath">
+                        <small>Например: /images/book-cover.jpg</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addFilePath">Путь к файлу книги:</label>
+                        <input type="text" id="addFilePath" name="filePath">
+                        <small>Например: /books/book.pdf</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addGenreIds">Жанры (ID через запятую):</label>
+                        <input type="text" id="addGenreIds" name="genreIds">
+                        <small>Например: 1,2,3</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить книгу</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeAddBookModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления автора -->
+    <div id="addAuthorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавление автора</h2>
+                <button class="close-modal" onclick="closeAddAuthorModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addAuthorForm">
+                    <div class="form-group">
+                        <label for="addAuthorName">Имя автора:*</label>
+                        <input type="text" id="addAuthorName" name="name" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить автора</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeAddAuthorModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования автора -->
+    <div id="editAuthorModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактирование автора</h2>
+                <button class="close-modal" onclick="closeEditAuthorModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editAuthorForm">
+                    <input type="hidden" id="editAuthorId">
+                    
+                    <div class="form-group">
+                        <label for="editAuthorName">Имя автора:*</label>
+                        <input type="text" id="editAuthorName" name="name" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditAuthorModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления жанра -->
+    <div id="addGenreModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавление жанра</h2>
+                <button class="close-modal" onclick="closeAddGenreModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addGenreForm">
+                    <div class="form-group">
+                        <label for="addGenreName">Название жанра:*</label>
+                        <input type="text" id="addGenreName" name="name" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить жанр</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeAddGenreModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования жанра -->
+    <div id="editGenreModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактирование жанра</h2>
+                <button class="close-modal" onclick="closeEditGenreModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editGenreForm">
+                    <input type="hidden" id="editGenreId">
+                    
+                    <div class="form-group">
+                        <label for="editGenreName">Название жанра:*</label>
+                        <input type="text" id="editGenreName" name="name" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditGenreModal()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

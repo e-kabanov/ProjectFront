@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить книгу - Электронная библиотека</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="admin.html" class="logo">
+                    <span class="logo-icon">📚</span>
+                    Электронная библиотека
+                </a>
+                
+                <div class="auth-buttons">
+                    <span class="user-info">👑 Admin</span>
+                    <a href="admin-panel.html" class="btn btn-secondary">← Назад к списку</a>
+                    <button class="btn btn-logout">Выход</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="add-book-page">
+                <h1>Добавить новую книгу</h1>
+                
+                <form class="add-book-form" id="addBookForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="title">Название книги *</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="author">Автор *</label>
+                            <select id="author" name="author" required>
+                                <option value="">Выберите автора</option>
+                                <option value="1">Лев Толстой</option>
+                                <option value="2">Фёдор Достоевский</option>
+                                <option value="3">Александр Пушкин</option>
+                                <option value="4">Михаил Булгаков</option>
+                                <option value="5">Иван Тургенев</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="genre">Жанр *</label>
+                            <select id="genre" name="genre" required>
+                                <option value="">Выберите жанр</option>
+                                <option value="1">Роман</option>
+                                <option value="2">Фантастика</option>
+                                <option value="3">Детектив</option>
+                                <option value="4">Поэзия</option>
+                                <option value="5">Драма</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="description">Описание</label>
+                            <textarea id="description" name="description" rows="4" placeholder="Введите описание книги..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="cover">Обложка</label>
+                            <div class="file-upload">
+                                <input type="file" id="cover" name="cover" accept="image/*">
+                                <label for="cover" class="file-label">Выбрать файл...</label>
+                                <span class="file-name">Файл не выбран</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pdf">PDF файл *</label>
+                            <div class="file-upload">
+                                <input type="file" id="pdf" name="pdf" accept=".pdf" required>
+                                <label for="pdf" class="file-label">Выбрать PDF...</label>
+                                <span class="file-name">Файл не выбран</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Сохранить книгу</button>
+                        <a href="admin-panel.html" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
